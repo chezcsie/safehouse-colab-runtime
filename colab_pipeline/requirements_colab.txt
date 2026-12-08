@@ -21,9 +21,9 @@ scipy>=1.13.0
 
 # --- HuggingFace 模型快取與推論基礎 ---
 huggingface_hub>=0.24.0
-transformers>=4.44.0
+transformers==4.48.3
 accelerate>=0.33.0
-diffusers>=0.30.0
+diffusers>=0.30.0,<0.33.0
 safetensors>=0.4.3
 einops>=0.8.0
 omegaconf>=2.3.0

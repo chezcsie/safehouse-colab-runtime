@@ -318,6 +318,69 @@ def _ensure_repo_on_syspath(repo_dir_env: str, default_paths: List[str]) -> None
             logger.info("[Backend] 已加入模組路徑：%s", p)
 
 
+def _purge_corrupted_hy3d_cache() -> None:
+    """清除 HuggingFace 快取中受損或未下載完全的 Hunyuan3D / safetensors 檔案。"""
+    hf_home = Path(os.environ.get("HF_HOME", "/content/hf_cache"))
+    if not hf_home.exists():
+        return
+    for st_file in hf_home.rglob("*.safetensors"):
+        try:
+            # 清理壞檔與僅佔幾 KB 的錯誤指標檔，或當重新載入失敗時清除整個模型快取夾
+            st_file.unlink()
+        except Exception:
+            pass
+    for cache_dir in list(hf_home.glob("**/models--tencent--Hunyuan3D*")):
+        if cache_dir.is_dir():
+            logger.warning("[Hunyuan3D-2mv] 清除受損模型快取目錄：%s", cache_dir)
+            shutil.rmtree(cache_dir, ignore_errors=True)
+
+
+def _is_corrupted_safetensors_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return (
+        "header too large" in msg
+        or "deserializing header" in msg
+        or "safetensorerror" in type(exc).__name__.lower()
+        or "safetensor" in msg and "header" in msg
+    )
+
+
+def _load_hy3d_shape_pipeline(
+    pipeline_cls: Any,
+    shape_model_id: str,
+    shape_subfolder: str,
+) -> Any:
+    """載入 Hunyuan3D-2mv 形狀模型；若遇 safetensors 快取毀損自動清除並重下載 1 次。"""
+    for attempt in range(2):
+        try:
+            return pipeline_cls.from_pretrained(
+                shape_model_id,
+                subfolder=shape_subfolder,
+                use_safetensors=True,
+                variant="fp16",
+            )
+        except Exception as exc:
+            if attempt == 0 and _is_corrupted_safetensors_error(exc):
+                logger.warning(
+                    "[Hunyuan3D-2mv] 偵測到 safetensors 快取檔毀損（%s），自動清除快取並重新下載...",
+                    exc,
+                )
+                _purge_corrupted_hy3d_cache()
+                continue
+            msg = str(exc)
+            if "Missing key(s) in state_dict" in msg and "SingleImageEncoder" in msg:
+                raise SafehousePipelineError(
+                    code="GENERATION_FAILED",
+                    message=(
+                        "Hunyuan3D-2mv 影像編碼器權重版本不相容（需 transformers==4.48.3）。"
+                        "請在 Colab 重新執行一次 Cell 1 → Cell 3 → Cell 4 即可自動修復。"
+                    ),
+                    retryable=True,
+                    details=msg[:800],
+                ) from exc
+            raise
+
+
 def generate_raw_mesh_hunyuan3d_2mv(
     front_rgba_path: Path,
     back_rgba_path: Optional[Path],
@@ -379,11 +442,10 @@ def generate_raw_mesh_hunyuan3d_2mv(
         shape_pipe = _LOADED_PIPELINE.get("hy3d_shape")
         if shape_pipe is None:
             logger.info("[Hunyuan3D-2mv] 載入形狀生成管線：%s (%s)", shape_model_id, shape_subfolder)
-            shape_pipe = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(
+            shape_pipe = _load_hy3d_shape_pipeline(
+                Hunyuan3DDiTFlowMatchingPipeline,
                 shape_model_id,
-                subfolder=shape_subfolder,
-                use_safetensors=True,
-                variant="fp16",
+                shape_subfolder,
             )
             _LOADED_PIPELINE["hy3d_shape"] = shape_pipe
 

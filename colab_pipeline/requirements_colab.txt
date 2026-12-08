@@ -1,0 +1,32 @@
+# Safehouse 2D/3D 雙軌升級 — Google Colab 3D 生成與綁骨伺服器相依套件清單
+# 適用環境：Google Colab L4 (22.5GB VRAM) / A100 (40GB~80GB VRAM)，Python 3.10+ / 3.11+
+# 注意：PyTorch 與 CUDA 請沿用 Colab 預裝版本，避免版本衝突；Hunyuan3D-2mv 與 TRELLIS.2 主程式將於 Notebook Cell 3 安裝。
+
+# --- FastAPI 伺服器與非同步通訊 ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+pydantic>=2.7.0
+
+# --- 影像處理與去背 ---
+pillow>=10.3.0
+numpy>=1.26.0
+rembg>=2.0.57
+onnxruntime-gpu>=1.18.0
+
+# --- 3D 網格檢查與 GLB 處理（禁止 Draco 壓縮）---
+trimesh>=4.4.0
+pygltflib>=1.16.2
+scipy>=1.13.0
+
+# --- HuggingFace 模型快取與推論基礎 ---
+huggingface_hub>=0.24.0
+transformers>=4.44.0
+accelerate>=0.33.0
+diffusers>=0.30.0
+safetensors>=0.4.3
+einops>=0.8.0
+omegaconf>=2.3.0
+
+# --- 系統與 GPU 資源監控 ---
+psutil>=5.9.8

@@ -1,0 +1,433 @@
+{
+  "safehouseVersion": 1,
+  "coordinateSystem": "Blender_Z_Up_Meters_Front_NegY",
+  "totalHeightM": 1.72911,
+  "vertexCount": 13380,
+  "triCount": 26756,
+  "armatureName": "AvatarBase.rig",
+  "armatureBonesCount": 53,
+  "boneNames": [
+    "Root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "index_01_l",
+    "index_02_l",
+    "index_03_l",
+    "middle_01_l",
+    "middle_02_l",
+    "middle_03_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "pinky_03_l",
+    "ring_01_l",
+    "ring_02_l",
+    "ring_03_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "thumb_03_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "index_01_r",
+    "index_02_r",
+    "index_03_r",
+    "middle_01_r",
+    "middle_02_r",
+    "middle_03_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "pinky_03_r",
+    "ring_01_r",
+    "ring_02_r",
+    "ring_03_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "thumb_03_r",
+    "neck_01",
+    "head",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r"
+  ],
+  "morphTargets": [
+    "body_weight",
+    "shoulder_width",
+    "muscle_tone"
+  ],
+  "worldBboxZUp": {
+    "min": [
+      -0.56489,
+      -0.37614,
+      0.0
+    ],
+    "max": [
+      0.56489,
+      0.1,
+      1.72911
+    ],
+    "center": [
+      0.0,
+      -0.13807,
+      0.86455
+    ],
+    "size": [
+      1.12978,
+      0.47614,
+      1.72911
+    ]
+  },
+  "gltfYUpBbox": {
+    "min": [
+      -0.56489,
+      0.0,
+      -0.1
+    ],
+    "max": [
+      0.56489,
+      1.72911,
+      0.37614
+    ]
+  },
+  "landmarks": {
+    "feetZ": 0.0,
+    "ankleZ": 0.0715,
+    "kneeZ": 0.50391,
+    "pelvisZ": 0.9233,
+    "waistZ": 1.07971,
+    "chestZ": 1.14026,
+    "shoulderZ": 1.37865,
+    "neckZ": 1.48248,
+    "headTopZ": 1.72911,
+    "shoulderLeft": [
+      0.18612,
+      -0.01777,
+      1.37865
+    ],
+    "shoulderRight": [
+      -0.18612,
+      -0.01777,
+      1.37865
+    ],
+    "shoulderJointSpanM": 0.37224,
+    "elbowLeft": [
+      0.35143,
+      -0.01559,
+      1.1891
+    ],
+    "elbowRight": [
+      -0.35143,
+      -0.01559,
+      1.1891
+    ],
+    "wristLeft": [
+      0.48575,
+      -0.20699,
+      1.0609
+    ],
+    "wristRight": [
+      -0.48575,
+      -0.20699,
+      1.0609
+    ],
+    "hipLeft": [
+      0.10854,
+      0.00724,
+      0.91794
+    ],
+    "hipRight": [
+      -0.10854,
+      0.00724,
+      0.91794
+    ],
+    "chest": {
+      "center": [
+        0.0,
+        -0.03608,
+        1.14026
+      ],
+      "widthM": 0.28014,
+      "depthM": 0.20173
+    },
+    "waist": {
+      "center": [
+        0.0,
+        -0.03825,
+        1.07971
+      ],
+      "widthM": 0.27408,
+      "depthM": 0.19107
+    },
+    "hip": {
+      "center": [
+        0.0,
+        -0.01549,
+        0.9233
+      ],
+      "widthM": 0.31307,
+      "depthM": 0.23098
+    },
+    "ankleLeft": [
+      0.19819,
+      -0.01489,
+      0.0715
+    ],
+    "ankleRight": [
+      -0.19819,
+      -0.01489,
+      0.0715
+    ],
+    "headTop": [
+      0.0,
+      -0.04045,
+      1.73488
+    ]
+  },
+  "bodyParts": {
+    "body_head": {
+      "vertexCount": 4328,
+      "triCount": 8604,
+      "bboxWorldZUp": {
+        "min": [
+          -0.0868,
+          -0.16759,
+          1.44525
+        ],
+        "max": [
+          0.0868,
+          0.05073,
+          1.72911
+        ],
+        "center": [
+          0.0,
+          -0.05843,
+          1.58718
+        ],
+        "size": [
+          0.1736,
+          0.21832,
+          0.28385
+        ]
+      }
+    },
+    "body_torso": {
+      "vertexCount": 1404,
+      "triCount": 2646,
+      "bboxWorldZUp": {
+        "min": [
+          -0.18785,
+          -0.14632,
+          0.95574
+        ],
+        "max": [
+          0.18785,
+          0.0885,
+          1.49139
+        ],
+        "center": [
+          0.0,
+          -0.02891,
+          1.22357
+        ],
+        "size": [
+          0.3757,
+          0.23481,
+          0.53565
+        ]
+      }
+    },
+    "body_upper_arms": {
+      "vertexCount": 630,
+      "triCount": 1144,
+      "bboxWorldZUp": {
+        "min": [
+          -0.36793,
+          -0.09451,
+          1.16529
+        ],
+        "max": [
+          0.36793,
+          0.04996,
+          1.44787
+        ],
+        "center": [
+          0.0,
+          -0.02228,
+          1.30658
+        ],
+        "size": [
+          0.73587,
+          0.14447,
+          0.28258
+        ]
+      }
+    },
+    "body_forearms": {
+      "vertexCount": 542,
+      "triCount": 988,
+      "bboxWorldZUp": {
+        "min": [
+          -0.50755,
+          -0.22761,
+          1.03425
+        ],
+        "max": [
+          0.50755,
+          0.01734,
+          1.23094
+        ],
+        "center": [
+          0.0,
+          -0.10514,
+          1.1326
+        ],
+        "size": [
+          1.0151,
+          0.24495,
+          0.19669
+        ]
+      }
+    },
+    "body_hands": {
+      "vertexCount": 3220,
+      "triCount": 6388,
+      "bboxWorldZUp": {
+        "min": [
+          -0.56489,
+          -0.37614,
+          0.9235
+        ],
+        "max": [
+          0.56489,
+          -0.19081,
+          1.08162
+        ],
+        "center": [
+          0.0,
+          -0.28347,
+          1.00256
+        ],
+        "size": [
+          1.12978,
+          0.18533,
+          0.15811
+        ]
+      }
+    },
+    "body_pelvis": {
+      "vertexCount": 273,
+      "triCount": 440,
+      "bboxWorldZUp": {
+        "min": [
+          -0.15654,
+          -0.13097,
+          0.81176
+        ],
+        "max": [
+          0.15654,
+          0.1,
+          1.01315
+        ],
+        "center": [
+          0.0,
+          -0.01549,
+          0.91246
+        ],
+        "size": [
+          0.31307,
+          0.23098,
+          0.20139
+        ]
+      }
+    },
+    "body_thighs": {
+      "vertexCount": 729,
+      "triCount": 1350,
+      "bboxWorldZUp": {
+        "min": [
+          -0.20203,
+          -0.1193,
+          0.47064
+        ],
+        "max": [
+          0.20203,
+          0.09607,
+          0.94665
+        ],
+        "center": [
+          0.0,
+          -0.01162,
+          0.70865
+        ],
+        "size": [
+          0.40406,
+          0.21536,
+          0.47601
+        ]
+      }
+    },
+    "body_calves": {
+      "vertexCount": 519,
+      "triCount": 946,
+      "bboxWorldZUp": {
+        "min": [
+          -0.23561,
+          -0.06943,
+          0.07201
+        ],
+        "max": [
+          0.23482,
+          0.06393,
+          0.52516
+        ],
+        "center": [
+          -0.0004,
+          -0.00275,
+          0.29858
+        ],
+        "size": [
+          0.47043,
+          0.13336,
+          0.45315
+        ]
+      }
+    },
+    "body_feet": {
+      "vertexCount": 2149,
+      "triCount": 4250,
+      "bboxWorldZUp": {
+        "min": [
+          -0.25288,
+          -0.21061,
+          0.0
+        ],
+        "max": [
+          0.25288,
+          0.04768,
+          0.09956
+        ],
+        "center": [
+          0.0,
+          -0.08146,
+          0.04978
+        ],
+        "size": [
+          0.50576,
+          0.2583,
+          0.09956
+        ]
+      }
+    }
+  }
+}

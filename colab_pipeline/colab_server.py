@@ -633,55 +633,152 @@ def create_app(state: Optional[ServerRuntimeState] = None) -> FastAPI:
 
 def start_cloudflared_tunnel(port: int = 8000, timeout_sec: int = 30) -> Tuple[subprocess.Popen, str]:
     """
-    啟動 cloudflared quick tunnel 轉發本機 FastAPI 連接埠，並擷取 https://*.trycloudflare.com 網址。
+    建立公網加密 HTTPS 通道轉發本機 FastAPI 連接埠：
+    1. cloudflared (--protocol http2) -> *.trycloudflare.com
+    2. localhost.run (SSH)            -> *.lhr.life
+    3. serveo.net (SSH)               -> *.serveo.net / *.serveousercontent.com
+    4. pinggy.io (SSH port 443)       -> *.pinggy.link
+    若某個通道在 Colab 容器遭阻擋或限流，會立即自動切換下一組，並保留診斷紀錄。
     """
     cloudflared_bin = shutil.which("cloudflared") or "/usr/local/bin/cloudflared"
-    proc = subprocess.Popen(
-        [cloudflared_bin, "tunnel", "--url", f"http://127.0.0.1:{port}", "--no-autoupdate"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        bufsize=1,
-    )
+    ssh_bin = shutil.which("ssh")
 
-    url_pattern = re.compile(r"https://[a-zA-Z0-9-]+\.trycloudflare\.com")
-    deadline = time.monotonic() + timeout_sec
-    captured_url = ""
+    providers: List[Tuple[str, List[str], re.Pattern[str], float]] = []
+    if Path(cloudflared_bin).exists() or shutil.which("cloudflared"):
+        providers.append(
+            (
+                "cloudflared (HTTP/2)",
+                [cloudflared_bin, "tunnel", "--url", f"http://127.0.0.1:{port}", "--protocol", "http2", "--no-autoupdate"],
+                re.compile(r"https://[a-zA-Z0-9-]+\.trycloudflare\.com"),
+                float(min(timeout_sec, 18)),
+            )
+        )
+    if ssh_bin:
+        ssh_common = [
+            ssh_bin,
+            "-T",
+            "-o",
+            "StrictHostKeyChecking=no",
+            "-o",
+            "UserKnownHostsFile=/dev/null",
+            "-o",
+            "ServerAliveInterval=30",
+            "-o",
+            "ConnectTimeout=10",
+            "-o",
+            "ExitOnForwardFailure=yes",
+        ]
+        providers.append(
+            (
+                "localhost.run",
+                ssh_common + ["-R", f"80:127.0.0.1:{port}", "nokey@localhost.run"],
+                re.compile(r"https://[a-zA-Z0-9-]+\.lhr\.life"),
+                18.0,
+            )
+        )
+        providers.append(
+            (
+                "serveo.net",
+                ssh_common + ["-R", f"80:127.0.0.1:{port}", "serveo.net"],
+                re.compile(r"https://[a-zA-Z0-9-]+\.(?:serveo\.net|serveousercontent\.com)"),
+                18.0,
+            )
+        )
+        providers.append(
+            (
+                "pinggy.io (443)",
+                ssh_common + ["-p", "443", "-R", f"0:127.0.0.1:{port}", "a.pinggy.io"],
+                re.compile(r"https://[a-zA-Z0-9-]+\.(?:a\.free\.pinggy\.link|free\.pinggy\.link|pinggy\.link)"),
+                18.0,
+            )
+        )
 
-    if proc.stdout is not None:
+    failure_summaries: List[str] = []
+
+    for provider_name, cmd, url_pattern, attempt_timeout in providers:
+        print(f"[Tunnel] 嘗試建立 {provider_name} 加密通道...", flush=True)
+        try:
+            proc = subprocess.Popen(
+                cmd,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1,
+            )
+        except Exception as exc:
+            msg = f"{provider_name}: 無法啟動程序 ({exc})"
+            failure_summaries.append(msg)
+            print(f"[Tunnel] {msg}", flush=True)
+            continue
+
+        line_queue: "queue.Queue[Optional[str]]" = queue.Queue()
+        captured_event = threading.Event()
+
+        def _pump_and_drain(pipe: Any, q: "queue.Queue[Optional[str]]", done_flag: threading.Event) -> None:
+            try:
+                for line in iter(pipe.readline, ""):
+                    if not done_flag.is_set():
+                        q.put(line)
+            except Exception:
+                pass
+            finally:
+                if not done_flag.is_set():
+                    q.put(None)
+
+        if proc.stdout is not None:
+            threading.Thread(
+                target=_pump_and_drain,
+                args=(proc.stdout, line_queue, captured_event),
+                name=f"safehouse-tunnel-{provider_name}",
+                daemon=True,
+            ).start()
+
+        captured_url = ""
+        recent_logs: List[str] = []
+        deadline = time.monotonic() + attempt_timeout
+
         while time.monotonic() < deadline:
-            line = proc.stdout.readline()
-            if not line:
-                if proc.poll() is not None:
+            remaining = max(0.05, deadline - time.monotonic())
+            try:
+                line = line_queue.get(timeout=min(0.5, remaining))
+            except queue.Empty:
+                if proc.poll() is not None and line_queue.empty():
                     break
-                time.sleep(0.2)
                 continue
+
+            if line is None:
+                break
+            stripped = line.strip()
+            if stripped:
+                recent_logs.append(stripped)
+                if len(recent_logs) > 6:
+                    recent_logs.pop(0)
+
             match = url_pattern.search(line)
             if match:
                 captured_url = match.group(0)
                 break
 
-    if not captured_url:
-        proc.terminate()
-        raise RuntimeError("無法在期限內取得 cloudflared quick tunnel 公網網址，請檢查網路或重新執行 Cell 4。")
+        if captured_url:
+            captured_event.set()
+            print(f"[Tunnel] 已透過 {provider_name} 建立加密 HTTPS 通道：{captured_url}", flush=True)
+            return proc, captured_url
 
-    # 背景持續排空 cloudflared stdout，避免長時間運行後因 64KB 管道緩衝區滿溢造成程序死鎖
-    def _drain_tunnel_output(pipe: Any) -> None:
-        try:
-            for _line in iter(pipe.readline, ""):
-                pass
-        except Exception:
-            pass
+        captured_event.set()
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=2)
+            except Exception:
+                proc.kill()
+        tail_diag = " | ".join(recent_logs[-3:]) if recent_logs else f"exit={proc.poll()}"
+        summary = f"{provider_name} 失敗 ({tail_diag})"
+        failure_summaries.append(summary)
+        print(f"[Tunnel] {summary}", flush=True)
 
-    if proc.stdout is not None:
-        threading.Thread(
-            target=_drain_tunnel_output,
-            args=(proc.stdout,),
-            name="safehouse-cloudflared-drain",
-            daemon=True,
-        ).start()
-
-    return proc, captured_url
+    joined = "; ".join(failure_summaries) if failure_summaries else "找不到可用通道工具"
+    raise RuntimeError(f"所有公網 HTTPS 通道皆建立失敗，請檢查 Colab 網路連線後再試。細節：{joined}")
 
 
 def print_android_connection_banner(tunnel_url: str, token: str, backend: str, gpu_profile: GpuProfile) -> None:
